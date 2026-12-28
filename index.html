@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </ul>
 <button id="go">Start the night</button>
 </div></div>
-<div id="pause"><div class="card"><h1>Paused</h1><p><button id="resume">Resume</button></p><p><button id="qbtn" class="sm">Graphics: Low</button> <button id="rbtn" class="sm">Rain: off</button></p><p>Volume <input id="vol" type="range" min="0" max="1" step=".05" value=".8"></p><p style="font-size:13px;opacity:.75">WASD move, Shift sprint, Space jump, E use, G rob or break in, Tab weapons, R radio, M map, N rain, Q quality, F3 fps</p></div></div>
+<div id="pause"><div class="card"><h1>Paused</h1><p><button id="resume">Resume</button></p><p><button id="qbtn" class="sm">Graphics: High</button> <button id="rbtn" class="sm">Rain: off</button></p><p>Volume <input id="vol" type="range" min="0" max="1" step=".05" value=".8"></p><p style="font-size:13px;opacity:.75">WASD move, Shift sprint, Space jump, E use, G rob or break in, Tab weapons, R radio, M map, N rain, Q quality, F3 fps</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const COAST=[[12,22],[500,5],[1150,45],[1800,20],[2300,260],[3000,160],[3600,600],[3350,1250],[3690,1900],[3400,2600],[3650,3350],[2900,3650],[2350,3200],[1700,3690],[900,3450],[650,2700],[100,2350],[350,1700],[18,1200]];
@@ -428,7 +428,7 @@ const viewYaw=()=>P.car?P.car.a+look:vy;
 addEventListener('blur',()=>{for(const k in K)K[k]=0;aimHeld=drag=0});
 addEventListener('keydown',e=>{if(paused)return;if(shopOpen&&running){if(/^Digit[1-6]$/.test(e.code))buyItem(+e.code[5]-1);if(e.code==='KeyE'||e.code==='Escape'||e.code==='Tab'){shopOpen=0;e.preventDefault()}return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();
- if(!K[e.code]&&running){if(e.code==='KeyE')interact();if(e.code==='Tab')toggleInv();if(e.code==='KeyZ')zScope=zScope?0:1;if(e.code==='KeyG'){const it=nearInter();if(it&&it.g)it.g(it)}if(e.code==='KeyR')toggleRadio();if(e.code==='KeyT')nextStation();if(e.code==='KeyN')setRain(!rainOn);if(e.code==='KeyM')mapOpen=!mapOpen;if(e.code==='KeyQ'){lockQ=1;setQ((Q+1)%3)}if(e.code==='F3'){e.preventDefault();fpsShow=!fpsShow}if(/^Digit[1-9]$/.test(e.code)){const w=owned[+e.code[5]-1];if(w!==undefined)equip(w)}}if(running&&e.key&&e.key.length===1){cheat=(cheat+e.key.toLowerCase()).slice(-8);if(cheat.endsWith('strip')){cheat='';teleportClub()}}K[e.code]=1});
+ if(!K[e.code]&&running){if(e.code==='KeyE')interact();if(e.code==='Tab')toggleInv();if(e.code==='KeyZ')zScope=zScope?0:1;if(e.code==='KeyG'){const it=nearInter();if(it&&it.g)it.g(it)}if(e.code==='KeyR')toggleRadio();if(e.code==='KeyT')nextStation();if(e.code==='KeyN')setRain(!rainOn);if(e.code==='KeyM')mapOpen=!mapOpen;if(e.code==='KeyQ'){lockQ=1;setQ((Q+1)%2)}if(e.code==='F3'){e.preventDefault();fpsShow=!fpsShow}if(/^Digit[1-9]$/.test(e.code)){const w=owned[+e.code[5]-1];if(w!==undefined)equip(w)}}if(running&&e.key&&e.key.length===1){cheat=(cheat+e.key.toLowerCase()).slice(-8);if(cheat.endsWith('strip')){cheat='';teleportClub()}}K[e.code]=1});
 addEventListener('keyup',e=>K[e.code]=0);
 cv.addEventListener('click',()=>{if(running&&!document.pointerLockElement)try{cv.requestPointerLock()}catch(e){}});
 cv.addEventListener('mousedown',e=>{if(!running)return;if(invOpen){const i=pickSlot();if(i>=0)equip(owned[i]);toggleInv();return}if(e.button===2){aimHeld=1;return}drag=1;if(document.pointerLockElement)K.Click=1});
@@ -1165,15 +1165,15 @@ function worldFx(dt){
  airFx(dt)}
 // ---------- quality, fps, pause, save, weather, map ----------
 var QPR=0;
-let Q=2,lockQ=0,fpsAcc=0,fpsN=0,fpsVal=60,fpsShow=0,lowS=0,paused=0,rainOn=0,mapOpen=0;
-const QS=[{pr:1440,sh:2,pd:320,cd:900},{pr:1080,sh:3,pd:250,cd:700},{pr:1080,sh:0,pd:190,cd:520}],QN=['High','Medium','Low'];
-QPR=QS[Q].pr;rs();sun.castShadow=false;
-function setQ(q){Q=q;const c=QS[q];QPR=c.pr;rs();sun.castShadow=q<2;toast('Graphics: '+QN[q]);const b=document.getElementById('qbtn');if(b)b.textContent='Graphics: '+QN[q]}
-function adapt(){if(fpsVal<24&&Q<2){if(++lowS>=3){lowS=0;if(!lockQ)setQ(Q+1)}}else lowS=0}
+let Q=0,lockQ=0,fpsAcc=0,fpsN=0,fpsVal=60,fpsShow=0,lowS=0,paused=0,rainOn=0,mapOpen=0;
+const QS=[{pr:1440,sh:2,pd:320,cd:900},{pr:1080,sh:3,pd:250,cd:700}],QN=['High','Medium'];
+QPR=QS[Q].pr;rs();sun.castShadow=true;
+function setQ(q){Q=q;const c=QS[q];QPR=c.pr;rs();sun.castShadow=true;toast('Graphics: '+QN[q]);const b=document.getElementById('qbtn');if(b)b.textContent='Graphics: '+QN[q]}
+function adapt(){if(fpsVal<24&&Q<1){if(++lowS>=3){lowS=0;if(!lockQ)setQ(Q+1)}}else lowS=0}
 function setPaused(v){paused=v;for(const k in K)K[k]=0;aimHeld=drag=0;if(AC)v?AC.suspend():AC.resume();document.getElementById('pause').style.display=v?'flex':'none'}
 document.addEventListener('pointerlockchange',()=>{if(running&&!document.pointerLockElement&&!shopOpen&&!invOpen&&!paused&&dead<=0)setPaused(1)});
 document.getElementById('resume').onclick=()=>{setPaused(0);try{cv.requestPointerLock()}catch(e){}};
-document.getElementById('qbtn').onclick=()=>{lockQ=1;setQ((Q+1)%3)};
+document.getElementById('qbtn').onclick=()=>{lockQ=1;setQ((Q+1)%2)};
 document.getElementById('rbtn').onclick=()=>setRain(!rainOn);
 document.getElementById('vol').oninput=e=>{if(mg)mg.gain.value=+e.target.value};
 // rain
@@ -1543,7 +1543,7 @@ function post(){R3.getDrawingBufferSize(PP.s);const w=PP.s.x,h=PP.s.y,bw=w>>2,bh
  if(A.width!==w||A.height!==h){A.setSize(w,h);B.setSize(bw,bh);Cc.setSize(bw,bh)}
  const run=(m,src,to)=>{m.uniforms.t.value=src.texture;PP.q.material=m;R3.setRenderTarget(to);R3.render(PP.sc,PP.oc)};
  R3.setRenderTarget(A);R3.render(scene,cam);run(PP.hi,A,B);
- if(Q<2)for(const k of[1,2,4,7]){PP.bl.uniforms.d.value.set(k/bw,0);run(PP.bl,B,Cc);PP.bl.uniforms.d.value.set(0,k/bh);run(PP.bl,Cc,B)}
+ for(const k of[1,2,4,7]){PP.bl.uniforms.d.value.set(k/bw,0);run(PP.bl,B,Cc);PP.bl.uniforms.d.value.set(0,k/bh);run(PP.bl,Cc,B)}
  PP.out.uniforms.b.value=B.texture;run(PP.out,A,null)}
 function chunkCity(){const T0=120,m4=new THREE.Matrix4(),v=new THREE.Vector3();
  for(const src of scene.children.slice()){if(src.userData.live||!src.isInstancedMesh||src.count<100)continue;
